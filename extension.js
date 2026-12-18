@@ -186,13 +186,18 @@ const CustomBatteryIndicator = GObject.registerClass(
             const pctTimeRemainingStr = [pct, timeRemaining].filter(val => val !== "").join(' ');
 
             if (status.includes('Charging')) {
-                return _("%s %s%sW").format(pctTimeRemainingStr, "+", this._meas());
+                return _("%s\n%s").format(pctTimeRemainingStr, this._wattsLabel("+"));
             }
             if (status.includes('Discharging')) {
-                return _("%s %s%sW").format(pctTimeRemainingStr, "-", this._meas());
+                return _("%s\n%s").format(pctTimeRemainingStr, this._wattsLabel("-"));
             }
             if (status.includes('Unknown')) {
-                return _("%s %s%s").format(pctTimeRemainingStr, "", "?");
+                return _("%s\n%s%s").format(pctTimeRemainingStr, "", "?");
+            }
+
+            // Local patch: battery idle on the charger (charge threshold reached, or full) -> "AC".
+            if (status.includes('Not charging') || status.includes('Full')) {
+                return _("%s\n%s").format(pctTimeRemainingStr, "AC");
             }
 
             return _("%s").format(this.settings.get_boolean("percentagefull") === true ? pct : "");
@@ -229,8 +234,23 @@ const CustomBatteryIndicator = GObject.registerClass(
                 return 0;
             } else {
                 let pStr = String(Math.round(power));
-                return pStr.length == 1 ? "0" + pStr : pStr;
+                return pStr;
             }
+        }
+
+        // Local patch: narrow vertical panel. Exactly 0 -> "0w", below 1 W -> "+.3" (tenths), 1-9 W -> "+8w", 10 W and up -> "+25".
+        _wattsLabel(sign) {
+            const raw = this._getPower();
+            if (raw === 0) {
+                return "0w"; // controller reports exactly 0 W
+            }
+            const power = Math.max(raw, 0);
+            const tenths = Math.round(power * 10);
+            if (tenths < 10) {
+                return sign + "." + tenths;
+            }
+            const watts = Math.round(power);
+            return watts < 10 ? sign + watts + "w" : sign + watts;
         }
 
         _spawn() {
