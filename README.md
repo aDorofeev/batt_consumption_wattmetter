@@ -1,3 +1,21 @@
+# Fork: compact label for vertical panels (branch `vertical-panel`)
+
+This fork installs as **`batt_consumption_wattmetter_vertical@aDorofeev`**. It has its own ID, so updates
+from extensions.gnome.org never overwrite it. The label is two lines, built to fit a narrow vertical
+panel (for example dash-to-panel at 52 px):
+
+| Battery state | 2nd line |
+|---|---|
+| idle on the charger (Not charging / Full) | `AC` |
+| controller reports exactly 0 W | `0w` |
+| below 1 W | `+.3` / `-.1` |
+| 1–9 W | `+8w` / `-8w` |
+| 10 W and up | `+25` / `-12` |
+
+Install: `./build.sh`, then reload GNOME Shell (X11: Alt+F2, `r`). The settings schema is the same as upstream's.
+
+---
+
 # Battery Consumption Watt Meter
 
 https://extensions.gnome.org/extension/6628/battery-consumption-watt-meter/
